@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>부동산 전단지 템플릿</title>
+<style>
+/* ▼▼ 레코체 폰트 (레시피코리아) — 이 html 파일과 같은 폴더에 폰트 파일을 두세요 (파일명을 recoche.ttf 로 바꾸면 가장 확실) ▼▼ */
+@font-face{
+  font-family:'Recoche';
+  src:local('Recipekorea Medium'),
+      url('recoche.ttf') format('truetype'),
+      url('Recipekorea%20레코체%20FONT.ttf') format('truetype'),
+      url('Recipekorea_레코체_FONT.ttf') format('truetype'),
+      url('recoche.otf') format('opentype');
+  font-weight:100 900; font-display:swap;
+}
+/* ▲▲ 여기까지 ▲▲ */
+
+:root{
+  --teal:#2fa699; --pink:#ec3a67; --ink:#000;
+  --ui-font:'Noto Sans KR',system-ui,sans-serif;
+  --flyer-font:'Recoche','레코체','Noto Sans KR','Malgun Gothic',sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--ui-font);background:#e9ecef;display:flex;gap:24px;padding:24px;align-items:stretch;justify-content:center;flex-wrap:wrap}
+.panel{display:flex;flex-direction:column;width:320px;background:#fff;border-radius:12px;padding:18px;box-shadow:0 2px 8px #0002}
+.panel>label:first-child{margin-top:0}
+.panel label{display:block;font-size:13px;margin:12px 0 4px;color:#444}
+.panel input[type=text],.panel select,.panel textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;font:inherit}
+.row{display:flex;gap:8px}.row>*{flex:1}
+button{width:100%;margin-top:16px;padding:12px;border:0;border-radius:8px;background:var(--teal);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.filerow{display:flex;align-items:center;gap:8px}.filerow input[type=file]{flex:1;min-width:0;font-size:12px}
+.chk{display:flex;align-items:center;gap:4px;margin:0!important;white-space:nowrap;font-size:13px!important;color:#222!important;cursor:pointer}
+.photo.has{background:#fff}
+.photo.noborder{border-color:transparent;background:#fff}
+.btns{display:flex;gap:8px}.btns button{flex:1}
+button.alt{background:#3b6fd4}
+
+/* A4 용지 */
+.sheet{position:relative;user-select:none;width:210mm;height:297mm;background:#fff;padding:17mm 10mm 7mm;display:flex;flex-direction:column;align-items:center;font-family:var(--flyer-font);overflow:hidden;box-shadow:0 2px 12px #0003}
+.line{width:100%;text-align:center;white-space:nowrap;line-height:1.15;display:flex;justify-content:center;align-items:center}
+.line span{display:inline-block}
+#oTitle{color:var(--teal);font-size:40mm;height:46mm}
+#oSub{color:var(--teal);font-size:30mm;height:34mm}
+.photo{flex:1;width:100%;margin:6mm 0;border:.3mm solid #bbb;background:#f3f3f3;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:6mm}
+.photo{position:relative;cursor:pointer;user-select:none;touch-action:none}
+.photo.has{cursor:default}
+.photo img{position:absolute;left:0;top:0;max-width:none;max-height:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.photo.editing{outline:.8mm dashed var(--pink);outline-offset:-.8mm;cursor:grab}
+.photo.editing:active{cursor:grabbing}
+.photo .tip{display:none;position:absolute;left:50%;top:3mm;transform:translateX(-50%);background:#000a;color:#fff;font-size:4mm;padding:1.5mm 4mm;border-radius:2mm;white-space:nowrap;font-family:var(--ui-font)}
+.photo.editing .tip{display:block}
+.photo .crop{position:absolute;overflow:hidden}
+.photo .crop img{position:absolute;max-width:none;max-height:none;left:0;top:0}
+.ovl{position:absolute;pointer-events:none;z-index:20;font-family:var(--ui-font)}
+.ovl .sel{position:absolute;outline:2px solid #1db4e8;pointer-events:auto;cursor:move;touch-action:none}
+.ovl .h{position:absolute;background:#fff;border:2px solid #1db4e8;box-sizing:border-box;pointer-events:auto;touch-action:none;box-shadow:0 1px 3px #0004}
+.ovl .h.c{width:18px;height:18px;border-radius:50%}
+.ovl .h.eh{width:36px;height:12px;border-radius:6px}
+.ovl .h.ev{width:12px;height:36px;border-radius:6px}
+.ovl .h[data-h=nw]{left:0;top:0;transform:translate(-50%,-50%);cursor:nwse-resize}
+.ovl .h[data-h=ne]{left:100%;top:0;transform:translate(-50%,-50%);cursor:nesw-resize}
+.ovl .h[data-h=sw]{left:0;top:100%;transform:translate(-50%,-50%);cursor:nesw-resize}
+.ovl .h[data-h=se]{left:100%;top:100%;transform:translate(-50%,-50%);cursor:nwse-resize}
+.ovl .h[data-h=n]{left:50%;top:0;transform:translate(-50%,-50%);cursor:ns-resize}
+.ovl .h[data-h=s]{left:50%;top:100%;transform:translate(-50%,-50%);cursor:ns-resize}
+.ovl .h[data-h=w]{left:0;top:50%;transform:translate(-50%,-50%);cursor:ew-resize}
+.ovl .h[data-h=e]{left:100%;top:50%;transform:translate(-50%,-50%);cursor:ew-resize}
+.ovl .tip{position:absolute;left:50%;top:6px;transform:translateX(-50%);background:#000b;color:#fff;font-size:13px;padding:5px 12px;border-radius:8px;white-space:nowrap}
+.ovl .tools{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
+.ovl .tools button{width:auto;margin:0;padding:7px 14px;font-size:14px;border-radius:8px;background:#000b;color:#fff}
+
+/* 가운데 정렬(+) 안내선 */
+.ovl .guide-x, .ovl .guide-y{
+  position:absolute;
+  pointer-events:none;
+  display:none;
+  z-index:25;
+}
+.ovl .guide-x{
+  left:50%;
+  top:0;
+  bottom:0;
+  width:0;
+  border-left:2px dashed #ec3a67;
+  transform:translateX(-50%);
+}
+.ovl .guide-y{
+  top:50%;
+  left:0;
+  right:0;
+  height:0;
+  border-top:2px dashed #ec3a67;
+  transform:translateY(-50%);
+}
+.ovl .guide-x.show, .ovl .guide-y.show{
+  display:block;
+}
+
+@media print{.ovl{display:none!important}}
+.photo .tools{display:none;position:absolute;left:50%;bottom:3mm;transform:translateX(-50%);gap:8px;z-index:5;font-family:var(--ui-font)}
+.photo.editing .tools{display:flex}
+.photo .tools button{width:auto;margin:0;padding:8px 16px;font-size:20px;line-height:1;border-radius:8px;background:#000b;color:#fff;box-shadow:0 1px 4px #0006}
+.photo .tools button.rs{font-size:15px}
+@media print{.photo.editing{outline:none}.photo .tip,.photo .tools{display:none!important}}
+#oNote{color:var(--ink);font-size:24mm;height:28mm}
+#oPrice{color:var(--pink);font-size:40mm;height:46mm}
+.hidden{display:none!important}
+
+@page{size:A4 portrait;margin:0}
+html,body{margin:0;padding:0}
+@media print{
+  html,body{
+    width:100%;
+    height:100%;
+    margin:0!important;
+    padding:0!important;
+    background:#fff;
+    overflow:hidden;
+  }
+  .panel{display:none!important}
+  .sheet{
+    width:100%!important;
+    height:100%!important;
+    max-width:210mm;
+    max-height:297mm;
+    margin:0 auto!important;
+    padding:17mm 10mm 7mm!important;
+    box-sizing:border-box!important;
+    break-inside:avoid;
+    zoom:1!important;
+    box-shadow:none!important;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <label>아파트 이름</label>
+  <input type="text" id="iTitle" value="아이파크">
+
+  <div class="row">
+    <div><label>거래 종류</label>
+      <select id="iType"><option>매매</option><option selected>전세</option><option>월세</option><option>임대</option></select></div>
+    <div><label>평수</label><input type="text" id="iPy" value="30"></div>
+  </div>
+
+  <label>가격</label>
+  <input type="text" id="iPrice" value="5억1000">
+
+  <label>추가 문구 (비우면 안 나옴)</label>
+  <input type="text" id="iNote" placeholder="예: 명품 조망권">
+
+  <label>사진</label>
+  <div class="filerow">
+    <input type="file" id="iPhoto" accept="image/*">
+    <label class="chk"><input type="checkbox" id="iBorder" checked> 테두리</label>
+  </div>
+  <select id="iFit" style="margin-top:8px">
+    <option value="width" selected>가로 꽉 채우기 (추천)</option>
+    <option value="contain">전체 보이기 (작게)</option>
+    <option value="cover">칸 가득 (잘림)</option>
+  </select>
+
+  <div class="btns"><button id="printBtn">인쇄</button><button id="saveBtn" class="alt">저장</button></div>
+</div>
+
+<div class="sheet" id="sheet">
+  <div class="line" id="oTitle"><span></span></div>
+  <div class="line" id="oSub"><span></span></div>
+  <div class="photo" id="oPhoto"><span id="ph">사진을 선택하세요</span></div>
+  <div class="line" id="oNote"><span></span></div>
+  <div class="line" id="oPrice"><span></span></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+
+// 글자를 칸 너비에 맞춰 자동 축소
+function fit(box){
+  const s = box.firstElementChild;
+  box.style.fontSize = '';
+  let size = parseFloat(getComputedStyle(box).fontSize);
+  const max = box.clientWidth;
+  while (s.offsetWidth > max && size > 8){ size -= 1; box.style.fontSize = size + 'px'; }
+}
+
+function render(){
+  $('oTitle').firstElementChild.textContent = $('iTitle').value;
+  const py = $('iPy').value.trim();
+  $('oSub').firstElementChild.textContent = $('iType').value + (py ? ' ' + py + 'py' : '');
+  $('oPrice').firstElementChild.textContent = $('iPrice').value;
+  const note = $('iNote').value.trim();
+  $('oNote').classList.toggle('hidden', !note);
+  $('oNote').firstElementChild.textContent = note;
+  ['oTitle','oSub','oNote','oPrice'].forEach(id => fit($(id)));
+}
+
+['iTitle','iType','iPy','iPrice','iNote'].forEach(id => $(id).addEventListener('input', render));
+
+// 사진: 더블클릭 → 사진 없으면 파일 선택, 사진 있으면 모서리=크기, 가장자리 막대=자르기, 안쪽 드래그=이동
+const ph = $('oPhoto'), sheet = $('sheet');
+let img = null, wrap = null, ovl = null, sel = null, gx = null, gy = null, ar = 1;
+let st = {x:0, y:0, W:1, cl:0, ct:0, cr:0, cb:0};
+let editing = false, drag = null;
+const MIN = 30;
+const zf = () => parseFloat(sheet.style.zoom) || 1;
+const Hh = () => st.W / ar;
+
+function vis(){                 // 보이는(자른) 영역, 칸 좌표
+  const H = Hh();
+  return {x: st.x + st.cl*st.W, y: st.y + st.ct*H, w: st.W*(1-st.cl-st.cr), h: H*(1-st.ct-st.cb)};
+}
+function draw(){
+  if (!img) return;
+  const H = Hh(), v = vis();
+  Object.assign(wrap.style, {left:v.x+'px', top:v.y+'px', width:v.w+'px', height:v.h+'px'});
+  Object.assign(img.style, {left:(-st.cl*st.W)+'px', top:(-st.ct*H)+'px', width:st.W+'px', height:H+'px'});
+  if (editing && ovl){
+    Object.assign(ovl.style, {left:(ph.offsetLeft+ph.clientLeft)+'px', top:(ph.offsetTop+ph.clientTop)+'px', width:ph.clientWidth+'px', height:ph.clientHeight+'px'});
+    const fw = ph.clientWidth, fh = ph.clientHeight;      // 칸 밖으로 나간 부분은 손잡이를 칸 안쪽에 표시
+    const x0 = Math.max(v.x, 0), y0 = Math.max(v.y, 0), x1 = Math.min(v.x+v.w, fw), y1 = Math.min(v.y+v.h, fh);
+    Object.assign(sel.style, {left:x0+'px', top:y0+'px', width:Math.max(x1-x0, 8)+'px', height:Math.max(y1-y0, 8)+'px'});
+
+    // 사진의 보이는 영역 중심과 칸의 정중앙 비교 (1.5px 오차 이내면 안내선 표시)
+    const cx = v.x + v.w / 2;
+    const cy = v.y + v.h / 2;
+    if (gx) gx.classList.toggle('show', Math.abs(cx - fw / 2) <= 1.5);
+    if (gy) gy.classList.toggle('show', Math.abs(cy - fh / 2) <= 1.5);
+  }
+}
+function layoutBase(){
+  if (!img) return;
+  const fw = ph.clientWidth, fh = ph.clientHeight, mode = $('iFit').value;
+  let W = mode === 'contain' ? Math.min(fw, fh*ar) : mode === 'cover' ? Math.max(fw, fh*ar) : fw;
+  const H = W/ar;
+  st = {x:(fw-W)/2, y:(mode === 'width' && H > fh) ? 0 : (fh-H)/2, W, cl:0, ct:0, cr:0, cb:0};
+  draw();
+}
+function framePt(e){
+  const r = ph.getBoundingClientRect(), z = zf();
+  return {x:(e.clientX - r.left)/z, y:(e.clientY - r.top)/z};
+}
+
+function setEditing(on){
+  editing = on && !!img;
+  ph.classList.toggle('editing', editing);
+  if (ovl){ ovl.remove(); ovl = sel = gx = gy = null; }
+  if (!editing) return;
+  ovl = document.createElement('div'); ovl.className = 'ovl';
+  ovl.innerHTML = '<div class="guide-x"></div><div class="guide-y"></div><div class="sel">' +
+    ['nw','ne','sw','se'].map(h => `<div class="h c" data-h="${h}"></div>`).join('') +
+    ['n','s'].map(h => `<div class="h eh" data-h="${h}"></div>`).join('') +
+    ['w','e'].map(h => `<div class="h ev" data-h="${h}"></div>`).join('') +
+    '</div><div class="tip">모서리: 크기 · 가장자리 막대: 자르기 · 안쪽 드래그: 이동</div>' +
+    '<div class="tools"><button data-a="reset">원래대로</button><button data-a="done">완료</button></div>';
+  sheet.appendChild(ovl);
+  sel = ovl.querySelector('.sel');
+  gx = ovl.querySelector('.guide-x');
+  gy = ovl.querySelector('.guide-y');
+
+  ovl.querySelector('.tools').addEventListener('click', e => {
+    const a = e.target.dataset.a;
+    if (a === 'reset') layoutBase(); else if (a === 'done') setEditing(false);
+  });
+  ovl.querySelectorAll('.tools,.h').forEach(n => n.addEventListener('dblclick', e => e.stopPropagation()));
+  ovl.querySelector('.tools').addEventListener('pointerdown', e => e.stopPropagation());
+  sel.addEventListener('dblclick', () => setEditing(false));
+  sel.addEventListener('pointerdown', e => {
+    const h = e.target.dataset.h;
+    drag = {h: h || 'move', p: framePt(e), st: {...st}, v: vis()};
+    sel.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  sel.addEventListener('pointermove', onMove);
+  const end = () => { drag = null; };
+  sel.addEventListener('pointerup', end); sel.addEventListener('pointercancel', end);
+  sel.addEventListener('wheel', onWheel, {passive:false});
+  draw();
+}
+
+function onMove(e){
+  if (!drag) return;
+  const p = framePt(e), dx = p.x - drag.p.x, dy = p.y - drag.p.y, s0 = drag.st, v = drag.v, h = drag.h;
+  const fw = ph.clientWidth, fh = ph.clientHeight;
+  if (h === 'move'){
+    st.x = s0.x + dx; st.y = s0.y + dy;
+
+    // 정중앙 자석(스냅) 기능 (중앙에서 8px 이내로 접근 시 정중앙에 딱 맞춤)
+    const SNAP = 8;
+    const vvCenter = vis();
+    const curCx = vvCenter.x + vvCenter.w / 2;
+    const curCy = vvCenter.y + vvCenter.h / 2;
+    if (Math.abs(curCx - fw / 2) < SNAP) st.x += (fw / 2 - curCx);
+    if (Math.abs(curCy - fh / 2) < SNAP) st.y += (fh / 2 - curCy);
+
+    const vv = vis();                                    // 최소한 일부는 칸 안에 남기기
+    if (vv.x + vv.w < MIN) st.x += MIN - (vv.x + vv.w);
+    if (vv.x > fw - MIN) st.x -= vv.x - (fw - MIN);
+    if (vv.y + vv.h < MIN) st.y += MIN - (vv.y + vv.h);
+    if (vv.y > fh - MIN) st.y -= vv.y - (fh - MIN);
+  } else if (h.length === 2){                            // 모서리: 비율 유지 크기 조절
+    const ax = h.includes('w') ? v.x + v.w : v.x, ay = h.includes('n') ? v.y + v.h : v.y;
+    const cx = (h.includes('w') ? v.x : v.x + v.w) + dx, cy = (h.includes('n') ? v.y : v.y + v.h) + dy;   // 잡은 모서리의 새 위치
+    let k = Math.max(Math.abs(cx - ax) / v.w, Math.abs(cy - ay) / v.h);
+    k = Math.max(MIN / Math.min(v.w, v.h), Math.min(10, k));
+    st.W = s0.W * k; st.x = ax + (s0.x - ax) * k; st.y = ay + (s0.y - ay) * k;
+  } else {                                               // 가장자리: 자르기
+    const W = s0.W, H = s0.W / ar, mw = MIN / W, mh = MIN / H;
+    if (h === 'w') st.cl = Math.max(0, Math.min(1 - s0.cr - mw, s0.cl + dx / W));
+    if (h === 'e') st.cr = Math.max(0, Math.min(1 - s0.cl - mw, s0.cr - dx / W));
+    if (h === 'n') st.ct = Math.max(0, Math.min(1 - s0.cb - mh, s0.ct + dy / H));
+    if (h === 's') st.cb = Math.max(0, Math.min(1 - s0.ct - mh, s0.cb - dy / H));
+  }
+  draw();
+}
+function onWheel(e){
+  e.preventDefault();
+  const p = framePt(e), k = e.deltaY < 0 ? 1.04 : 1 / 1.04;   // 미세조정용으로 조금씩
+  const nW = Math.max(MIN, Math.min(st.W * 10, st.W * k)), kk = nW / st.W;
+  st.x = p.x + (st.x - p.x) * kk; st.y = p.y + (st.y - p.y) * kk; st.W = nW; draw();
+}
+
+$('iPhoto').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      setEditing(false);
+      ph.innerHTML = ''; img = im; ar = im.naturalWidth / im.naturalHeight;
+      wrap = document.createElement('div'); wrap.className = 'crop'; wrap.appendChild(img); ph.appendChild(wrap);
+      ph.classList.add('has'); layoutBase();
+    };
+    im.src = r.result;
+  };
+  r.readAsDataURL(f);
+});
+$('iFit').addEventListener('change', layoutBase);
+$('iBorder').addEventListener('change', () => ph.classList.toggle('noborder', !$('iBorder').checked));
+ph.addEventListener('dblclick', () => {
+  if (!img) {
+    $('iPhoto').click();
+  } else {
+    setEditing(!editing);
+  }
+});
+ph.addEventListener('wheel', e => { if (editing) onWheel(e); }, {passive:false});
+new ResizeObserver(() => draw()).observe(ph);   // 추가 문구 유무로 칸 높이가 바뀌어도 유지
+
+$('printBtn').addEventListener('click', () => {
+  setEditing(false);
+  const oldZoom = sheet.style.zoom;
+  sheet.style.zoom = 1;
+  render();
+  draw();
+  window.print();
+  sheet.style.zoom = oldZoom;
+  render();
+  draw();
+});
+
+window.addEventListener('beforeprint', () => {
+  setEditing(false);
+  sheet.style.zoom = 1;
+  render();
+  draw();
+});
+
+window.addEventListener('afterprint', () => {
+  scaleSheet();
+  draw();
+});
+
+$('saveBtn').addEventListener('click', async () => {
+  if (typeof html2canvas === 'undefined'){ alert('저장 기능은 인터넷 연결이 필요해요. 연결 후 새로고침 해주세요.'); return; }
+  const sh = $('sheet'), oldZoom = sh.style.zoom;
+  setEditing(false); sh.style.zoom = 1;
+  render();
+  draw();
+  try {
+    if (document.fonts) await document.fonts.ready;
+    const cv = await html2canvas(sh, {scale: 2, backgroundColor: '#ffffff', useCORS: true});
+    const a = document.createElement('a');
+    const name = [$('iTitle').value, $('iType').value, $('iPy').value && $('iPy').value + 'py', $('iPrice').value].filter(Boolean).join('_');
+    a.download = (name || '전단지') + '.png'; a.href = cv.toDataURL('image/png'); a.click();
+  } catch (err) { alert('저장에 실패했어요: ' + err.message); }
+  sh.style.zoom = oldZoom;
+  render();
+  draw();
+});
+
+
+// 화면에 용지 전체가 한눈에 보이도록 축소(인쇄에는 영향 없음)
+function scaleSheet(){
+  const sh = $('sheet'); sh.style.zoom = 1;
+  const h = sh.offsetHeight;
+  sh.style.zoom = Math.min(1, Math.max(0.5, (innerHeight - 48) / h));
+  render();
+}
+addEventListener('resize', scaleSheet);
+scaleSheet();
+render();
+if (document.fonts) document.fonts.ready.then(render);
+</script>
+</body>
+</html>
